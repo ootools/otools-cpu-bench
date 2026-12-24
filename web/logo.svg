@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="CPU Benchmark Rank">
+  <defs>
+    <linearGradient id="bg-cpu" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg-cpu)"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".92">
+    <rect x="30" y="30" width="68" height="68" rx="10"/>
+    <rect x="46" y="46" width="36" height="36" rx="5"/>
+    <path d="M46 20v10M64 20v10M82 20v10M46 98v10M64 98v10M82 98v10M20 46h10M20 64h10M20 82h10M98 46h10M98 64h10M98 82h10"/>
+  </g>
+  <g fill="#fff">
+    <rect x="55" y="69" width="6" height="9" rx="2"/>
+    <rect x="64" y="61" width="6" height="17" rx="2"/>
+    <rect x="73" y="53" width="6" height="25" rx="2"/>
+  </g>
+</svg>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>CPU 性能天梯榜</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-logo" src="logo.svg" alt="" aria-hidden="true">
+        <div class="brand-text">
+          <h1>CPU 性能天梯榜</h1>
+          <p id="datasetMeta" class="brand-sub">离线参考快照 · 加载中…</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" autocomplete="off" spellcheck="false"
+            placeholder="搜索 CPU 型号，如 14900KS / 9950X" aria-label="搜索 CPU 型号">
+          <button id="btnClearSearch" class="search-clear" type="button" aria-label="清除搜索" hidden>×</button>
+          <kbd class="search-kbd">/</kbd>
+        </div>
+        <div class="header-actions">
+          <button id="btnQuickTest" class="btn" type="button" title="在浏览器内跑一次轻量运算速测">
+            <span class="btn-icon" aria-hidden="true">⚡</span>本机速测
+          </button>
+          <button id="btnData" class="btn" type="button" title="导入 / 导出榜单数据">
+            <span class="btn-icon" aria-hidden="true">⇅</span>数据
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" aria-label="跑分榜单">
+      <div id="tabs" class="tabs" role="tablist"></div>
+    </nav>
+
+    <div class="list-meta">
+      <span id="benchNote" class="bench-note"></span>
+      <a id="benchSource" class="source-link" target="_blank" rel="noopener noreferrer">来源 ↗</a>
+      <span class="list-meta-right">
+        <span id="resultCount"></span>
+        <span class="meta-sep">·</span>
+        <span>点击「排名 / 性能」切换升降序，勾选型号进行对比</span>
+      </span>
+    </div>
+
+    <main class="table-viewport">
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th class="col-check" scope="col"><input id="checkAll" type="checkbox" aria-label="全选当前结果"></th>
+            <th class="col-rank" scope="col"><button id="sortRank" class="sort-btn" type="button">排名 <span class="sort-arrow"></span></button></th>
+            <th class="col-name" scope="col"><button id="sortName" class="sort-btn" type="button">型号 <span class="sort-arrow"></span></button></th>
+            <th class="col-score" scope="col"><button id="sortScore" class="sort-btn" type="button">性能 <span class="sort-arrow"></span></button></th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <p>没有找到匹配的 CPU</p>
+        <p class="hint">当前为公开榜核实快照，仅收录已核实型号；可在「数据」中导入自定义 JSON 或切换参考截图快照。</p>
+        <button id="btnResetSearch" class="btn btn-primary" type="button">清除搜索</button>
+      </div>
+    </main>
+
+    <div id="compareBar" class="compare-bar" hidden>
+      <div class="compare-bar-label">已选 <strong id="selectedCount">0</strong> 款</div>
+      <div id="selectedChips" class="selected-chips"></div>
+      <div class="compare-bar-actions">
+        <button id="btnHistory" class="btn" type="button">历史对比</button>
+        <button id="btnClearSelection" class="btn btn-ghost" type="button">清空</button>
+        <button id="btnCompare" class="btn btn-primary" type="button" disabled>开始对比</button>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <span id="sourceNote"></span>
+      <span id="hostState" class="host-state">独立预览</span>
+    </footer>
+  </div>
+
+  <!-- 对比面板 -->
+  <div id="compareModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-backdrop" data-close="compareModal"></div>
+    <div class="modal-panel modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="compareTitle">CPU 横向对比</h2>
+          <p class="modal-sub">同一基准下的多榜分数、倍率与综合指数</p>
+        </div>
+        <div class="modal-head-actions">
+          <div class="view-toggle" role="group" aria-label="对比视图">
+            <button type="button" data-view="bars" class="is-active">条形对比</button>
+            <button type="button" data-view="matrix">分数矩阵</button>
+          </div>
+          <label class="baseline-select">
+            基准：
+            <select id="baselineSelect" aria-label="选择对比基准 CPU"></select>
+          </label>
+          <button class="icon-btn" type="button" data-close="compareModal" aria-label="关闭对比">×</button>
+        </div>
+      </div>
+      <div id="compareContent" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btnSaveCompare" class="btn" type="button">保存对比</button>
+        <button id="btnHistoryInCompare" class="btn" type="button">历史</button>
+        <button id="btnExportCompare" class="btn" type="button">导出对比 CSV</button>
+        <button class="btn btn-primary" type="button" data-close="compareModal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史对比 -->
+  <div id="historyModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-backdrop" data-close="historyModal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="historyTitle">历史对比</h2>
+          <p class="modal-sub">已保存的 CPU 组合，点击「载入」即可重新查看</p>
+        </div>
+        <button class="icon-btn" type="button" data-close="historyModal" aria-label="关闭历史对比">×</button>
+      </div>
+      <div id="historyContent" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btnClearHistory" class="btn btn-ghost" type="button">清空历史</button>
+        <button class="btn btn-primary" type="button" data-close="historyModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本机速测 -->
+  <div id="testModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="testTitle">
+    <div class="modal-backdrop" data-close="testModal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="testTitle">本机运算速测</h2>
+          <p class="modal-sub">浏览器内轻量整数 / 浮点吞吐测试</p>
+        </div>
+        <button class="icon-btn" type="button" data-close="testModal" aria-label="关闭速测">×</button>
+      </div>
+      <div id="testContent" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btnRunTest" class="btn btn-primary" type="button">开始速测</button>
+        <button class="btn" type="button" data-close="testModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据管理 -->
+  <div id="dataModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+    <div class="modal-backdrop" data-close="dataModal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="dataTitle">数据管理</h2>
+          <p class="modal-sub">导入自定义榜单，或导出当前数据</p>
+        </div>
+        <button class="icon-btn" type="button" data-close="dataModal" aria-label="关闭数据管理">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="data-section">
+          <h3>导出</h3>
+          <div class="data-actions">
+            <button id="btnExportCsv" class="btn" type="button">导出当前榜 CSV</button>
+            <button id="btnExportJson" class="btn" type="button">导出全部 JSON</button>
+          </div>
+        </div>
+        <div class="data-section">
+          <h3>导入 JSON</h3>
+          <p class="hint">支持完整数据包（含 cpus 字段）或 CPU 数组。每条至少需 <code>name</code> 与 <code>scores</code>，可用键：gb6Multi / gb6Single / cb23Multi / cb23Single / antutu。</p>
+          <textarea id="importText" rows="6" spellcheck="false" placeholder='[{"name":"示例 CPU","brand":"Intel","cores":16,"threads":24,"scores":{"gb6Multi":22000,"gb6Single":3000}}]'></textarea>
+          <div class="data-actions">
+            <label class="btn file-btn">选择 JSON 文件<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+            <button id="btnImport" class="btn btn-primary" type="button">导入并覆盖</button>
+            <button id="btnRestore" class="btn btn-ghost" type="button">恢复核实数据</button>
+            <button id="btnLoadSnapshot" class="btn btn-ghost" type="button">载入参考截图快照（9 条）</button>
+          </div>
+          <p id="importResult" class="import-result" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="dataModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    // OTools 宿主桥探测：宿主注入 window.otools；独立浏览器预览时降级为离线模式
+    window.otoolsPlugin = window.otoolsPlugin || {
+      available: function () { return !!(window.otools || window.utools); }
+    };
+  </script>
+  <script src="data.js"></script>
+  <script src="passmark-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

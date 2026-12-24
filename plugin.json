@@ -1,0 +1,27 @@
+{
+  "devUrl": "http://127.0.0.1:6483",
+  "developerName": "OTools",
+  "displayName": "CPU Benchmark Rank",
+  "displayNameCN": "CPU 性能天梯榜",
+  "entry": "dist/index.html",
+  "quickDev": true,
+  "hasAd": false,
+  "icon": "logo.svg",
+  "logo": "logo.svg",
+  "inPluginPurchase": false,
+  "key": [
+    "cpu",
+    "天梯榜",
+    "跑分",
+    "性能对比",
+    "geekbench",
+    "cinebench"
+  ],
+  "openInBrowser": false,
+  "packid": "otools-cpu-bench",
+  "screenshots": [],
+  "summary": "CPU 性能查询与对比：Geekbench 6 / Cinebench R23 / 安兔兔 V10 / PassMark 真实公开榜，支持型号搜索、条形对比、历史保存、本机速测与数据导入导出。",
+  "uuid": "otools-cpu-bench",
+  "version": "0.1.0",
+  "minOToolsVersion": "0.9.6"
+}
